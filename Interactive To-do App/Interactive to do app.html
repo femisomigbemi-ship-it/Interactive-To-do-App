@@ -1,0 +1,429 @@
+Here is a clean, interactive To-Do application built with HTML, CSS, and JavaScript. It lets you add, complete, and delete tasks – and everything is saved in your browser for the next visit.
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>simple todo · clear & clean</title>
+  <!-- Google Font & Font Awesome -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(145deg, #e0eafc 0%, #cfd9ff 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .todo-card {
+      max-width: 550px;
+      width: 100%;
+      background: rgba(255,255,255,0.9);
+      backdrop-filter: blur(8px);
+      border-radius: 36px;
+      box-shadow: 0 20px 35px -8px rgba(0,20,40,0.2), 0 5px 12px -4px rgba(0,0,0,0.1);
+      padding: 2rem 1.8rem;
+      border: 1px solid rgba(255,255,255,0.4);
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: #13294e;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 0.25rem;
+    }
+    h1 i {
+      color: #3a6ea5;
+      font-size: 2rem;
+    }
+
+    .sub {
+      color: #2c3e66;
+      margin-bottom: 1.8rem;
+      font-size: 0.95rem;
+      border-left: 3px solid #3a6ea5;
+      padding-left: 1rem;
+    }
+
+    /* add task row */
+    .add-task {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 2.3rem;
+    }
+    #taskInput {
+      flex: 1;
+      padding: 1rem 1.2rem;
+      border: 1.5px solid #d9e1f0;
+      border-radius: 50px;
+      font-size: 1rem;
+      background: white;
+      outline: none;
+      transition: 0.15s;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+    }
+    #taskInput:focus {
+      border-color: #5f8fc9;
+      box-shadow: 0 4px 12px rgba(63, 118, 188, 0.15);
+    }
+    #addBtn {
+      background: #1f3a5f;
+      border: none;
+      color: white;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      font-size: 1.5rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.2s;
+      box-shadow: 0 6px 12px rgba(26, 57, 106, 0.25);
+    }
+    #addBtn:hover {
+      background: #143048;
+      transform: scale(1.03);
+    }
+
+    /* task list */
+    .todo-list {
+      list-style: none;
+      margin-bottom: 2rem;
+      max-height: 380px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .todo-list li {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      background: white;
+      padding: 0.9rem 1.2rem;
+      border-radius: 60px;
+      margin-bottom: 0.8rem;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.03);
+      border: 1px solid #eef3fc;
+      transition: 0.15s;
+    }
+    .todo-list li:hover {
+      border-color: #bdd1f0;
+      box-shadow: 0 8px 18px -8px rgba(45, 85, 145, 0.15);
+    }
+
+    /* custom checkbox */
+    .todo-check {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid #b7c9e2;
+      background: white;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.1s;
+      flex-shrink: 0;
+    }
+    .todo-check:checked {
+      background: #1f3a5f;
+      border-color: #1f3a5f;
+      box-shadow: 0 2px 6px #1f3a5f55;
+    }
+    .todo-check:checked::after {
+      content: "\f00c";
+      font-family: "Font Awesome 6 Free";
+      font-weight: 900;
+      font-size: 14px;
+      color: white;
+    }
+
+    .task-text {
+      flex: 1;
+      font-size: 1.05rem;
+      color: #152a44;
+      word-break: break-word;
+      padding-right: 0.5rem;
+      transition: 0.15s;
+    }
+    .completed-task .task-text {
+      text-decoration: line-through;
+      color: #8a9bb5;
+    }
+
+    .delete-btn {
+      background: none;
+      border: none;
+      color: #b1c3db;
+      font-size: 1.3rem;
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 50%;
+      width: 38px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.15s;
+      flex-shrink: 0;
+    }
+    .delete-btn:hover {
+      background: #f1f4fb;
+      color: #c0394b;
+    }
+
+    /* small footer */
+    .todo-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 2px dashed #dbe3f0;
+      padding-top: 1.2rem;
+      font-size: 0.95rem;
+      color: #2a405e;
+    }
+    #task-count {
+      background: #e3eaff;
+      padding: 0.35rem 1.1rem;
+      border-radius: 40px;
+      font-weight: 500;
+    }
+    .clear-completed {
+      background: none;
+      border: none;
+      color: #617a9e;
+      font-size: 0.95rem;
+      cursor: pointer;
+      padding: 0.4rem 1rem;
+      border-radius: 30px;
+      transition: 0.15s;
+    }
+    .clear-completed:hover {
+      background: #e6ecf9;
+      color: #1f3a5f;
+    }
+
+    /* scrollbar nice */
+    .todo-list::-webkit-scrollbar {
+      width: 6px;
+    }
+    .todo-list::-webkit-scrollbar-track {
+      background: #eef3fc;
+      border-radius: 12px;
+    }
+    .todo-list::-webkit-scrollbar-thumb {
+      background: #a8bbd9;
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="todo-card">
+    <h1>
+      <i class="fas fa-pencil-alt"></i> todo
+    </h1>
+    <div class="sub">FEMI S OMIGBEMI · clean slate</div>
+
+    <!-- input area -->
+    <div class="add-task">
+      <input type="text" id="taskInput" placeholder="e.g., review portfolio draft" autofocus>
+      <button id="addBtn" aria-label="Add task"><i class="fas fa-plus"></i></button>
+    </div>
+
+    <!-- dynamic task list -->
+    <ul class="todo-list" id="todoList"></ul>
+
+    <!-- footer with counters & clear completed (extra but handy) -->
+    <div class="todo-footer">
+      <span id="task-count">0 tasks</span>
+      <button class="clear-completed" id="clearCompleted"><i class="far fa-trash-alt" style="margin-right: 4px;"></i>clear done</button>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      // ----- state & persistence -----
+      let todos = [];
+
+      const STORAGE_KEY = 'femi_todo_app';
+
+      // load from localStorage
+      function loadTodos() {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored) {
+          try {
+            todos = JSON.parse(stored);
+          } catch (e) {
+            todos = [];
+          }
+        } else {
+          // seed two friendly examples
+          todos = [
+            { id: Date.now() - 1000, text: 'write clear readme', completed: false },
+            { id: Date.now(), text: 'add localStorage', completed: true }
+          ];
+        }
+      }
+
+      // save to localStorage
+      function saveTodos() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
+      }
+
+      // ----- render list -----
+      const todoListEl = document.getElementById('todoList');
+      const taskCountEl = document.getElementById('task-count');
+
+      function render() {
+        if (!todoListEl) return;
+
+        // sort: active first, completed last (optional, keeps tidy)
+        const sorted = [...todos].sort((a, b) => a.completed - b.completed);
+
+        todoListEl.innerHTML = sorted.map(todo => {
+          const liClass = todo.completed ? 'completed-task' : '';
+          return `
+            <li data-id="${todo.id}" class="${liClass}">
+              <input type="checkbox" class="todo-check" ${todo.completed ? 'checked' : ''}>
+              <span class="task-text">${escapeHTML(todo.text)}</span>
+              <button class="delete-btn" aria-label="Delete task"><i class="fas fa-times"></i></button>
+            </li>
+          `;
+        }).join('');
+
+        // update counter (incomplete tasks)
+        const remaining = todos.filter(t => !t.completed).length;
+        taskCountEl.innerText = `${remaining} task${remaining !== 1 ? 's' : ''}`;
+      }
+
+      // simple escape to prevent XSS (though text is safe from input)
+      function escapeHTML(str) {
+        return String(str).replace(/[&<>"]/g, function(match) {
+          if (match === '&') return '&amp;';
+          if (match === '<') return '&lt;';
+          if (match === '>') return '&gt;';
+          if (match === '"') return '&quot;';
+          return match;
+        });
+      }
+
+      // ----- interactions -----
+
+      // add new task
+      function addTask(text) {
+        text = text.trim();
+        if (text === '') return;
+        const newTodo = {
+          id: Date.now() + Math.floor(Math.random() * 1000),
+          text: text,
+          completed: false
+        };
+        todos.push(newTodo);
+        saveTodos();
+        render();
+      }
+
+      // delete task
+      function deleteTask(id) {
+        todos = todos.filter(todo => todo.id !== id);
+        saveTodos();
+        render();
+      }
+
+      // toggle completed status
+      function toggleTask(id) {
+        const todo = todos.find(t => t.id === id);
+        if (todo) {
+          todo.completed = !todo.completed;
+          saveTodos();
+          render();
+        }
+      }
+
+      // clear all completed tasks
+      function clearCompleted() {
+        todos = todos.filter(todo => !todo.completed);
+        saveTodos();
+        render();
+      }
+
+      // ----- event listeners -----
+      const addBtn = document.getElementById('addBtn');
+      const taskInput = document.getElementById('taskInput');
+      const clearCompletedBtn = document.getElementById('clearCompleted');
+
+      // add via button
+      addBtn.addEventListener('click', () => {
+        addTask(taskInput.value);
+        taskInput.value = '';
+        taskInput.focus();
+      });
+
+      // add via Enter key
+      taskInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          addTask(taskInput.value);
+          taskInput.value = '';
+        }
+      });
+
+      // event delegation for toggle (checkbox change) and delete
+      todoListEl.addEventListener('change', (e) => {
+        if (e.target.classList.contains('todo-check')) {
+          const li = e.target.closest('li');
+          if (li) {
+            const id = Number(li.dataset.id);
+            toggleTask(id);
+          }
+        }
+      });
+
+      todoListEl.addEventListener('click', (e) => {
+        // delete button (or icon inside)
+        const deleteButton = e.target.closest('.delete-btn');
+        if (deleteButton) {
+          const li = deleteButton.closest('li');
+          if (li) {
+            const id = Number(li.dataset.id);
+            deleteTask(id);
+          }
+        }
+      });
+
+      // clear completed button
+      clearCompletedBtn.addEventListener('click', () => {
+        clearCompleted();
+      });
+
+      // initialise
+      loadTodos();
+      render();
+
+      // optional: save before unload (but we save on every change already)
+      window.addEventListener('beforeunload', () => {
+        saveTodos(); // extra safety
+      });
+    })();
+  </script>
+</body>
+</html>
+```
